@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"io"
 	"net"
 	"net/http"
@@ -40,7 +41,10 @@ func TestDrainInFlightSSE(t *testing.T) {
 			srv := &http.Server{Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "text/event-stream")
 				_, _ = io.WriteString(w, "event: message_start\ndata: {}\n\n")
-				w.(http.Flusher).Flush()
+				if err := http.NewResponseController(w).Flush(); err != nil {
+					t.Errorf("flush message_start: %v", err)
+					return
+				}
 				select {
 				case <-finish:
 					_, _ = io.WriteString(w, "event: message_stop\ndata: {}\n\n")
@@ -51,10 +55,18 @@ func TestDrainInFlightSSE(t *testing.T) {
 			cancel := withRequestCancellation(srv)
 			defer cancel()
 			listener := &streamTestListener{conn: make(chan net.Conn), closed: make(chan struct{})}
-			go srv.Serve(listener)
-			defer srv.Close()
+			serveErr := make(chan error, 1)
+			go func() { serveErr <- srv.Serve(listener) }()
+			t.Cleanup(func() {
+				if err := srv.Close(); err != nil {
+					t.Error(err)
+				}
+				if err := <-serveErr; !errors.Is(err, http.ErrServerClosed) {
+					t.Errorf("Serve returned %v", err)
+				}
+			})
 			client, server := net.Pipe()
-			defer client.Close()
+			t.Cleanup(func() { _ = client.Close() })
 			_ = client.SetDeadline(time.Now().Add(5 * time.Second))
 			listener.conn <- server
 			if _, err := io.WriteString(client, "GET / HTTP/1.1\r\nHost: test\r\n\r\n"); err != nil {
@@ -64,7 +76,7 @@ func TestDrainInFlightSSE(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer response.Body.Close()
+			t.Cleanup(func() { _ = response.Body.Close() })
 			end := make(chan error, 1)
 			go func() { end <- drainHTTP(srv, cancel, tc.grace, 2*time.Second) }()
 			select {
