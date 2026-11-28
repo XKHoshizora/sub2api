@@ -152,7 +152,6 @@ func runMainServer() {
 	if err != nil {
 		log.Fatalf("Failed to initialize application: %v", err)
 	}
-	defer app.Cleanup()
 	if app.PluginManager != nil {
 		if err := app.PluginManager.Start(context.Background()); err != nil {
 			log.Printf("Plugin manager started in degraded state: %v", err)
@@ -167,6 +166,9 @@ func runMainServer() {
 			log.Printf("Prompt Audit started in degraded state: %v", err)
 		}
 	}
+
+	cancelRequests := withRequestCancellation(app.Server)
+	defer cancelRequests()
 
 	// 启动服务器
 	go func() {
@@ -184,12 +186,12 @@ func runMainServer() {
 
 	log.Println("Shutting down server...")
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
-	if err := app.Server.Shutdown(ctx); err != nil {
-		log.Printf("Server forced to shutdown: %v", err)
+	// A public Railway request may remain active for up to 15 minutes.
+	// Keep dependencies alive while handlers finish streaming and recording usage.
+	if err := drainHTTP(app.Server, cancelRequests, 15*time.Minute, 5*time.Second); err != nil {
+		log.Printf("Forced HTTP shutdown: %v", err)
+		return // main exits; do not tear down dependencies under a stuck handler.
 	}
-
+	app.Cleanup()
 	log.Println("Server exited")
 }
