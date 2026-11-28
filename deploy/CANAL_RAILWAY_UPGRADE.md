@@ -1,8 +1,8 @@
 # Maintained Railway deployment
 
-This branch integrates upstream 0.2.25 at 0f6671457132425d1b84f3d80536b53e02942424 (the release tag plus its VERSION update) from production commit aae6db2894b5446e786f86fee787ee5209028e24. It retains GPT HTTP cancellation, checked writes and flush errors, response outcomes, observed-consumption accounting, timing/correlation, routing-capacity service alerts, and managed non-root container update protection.
+This branch integrates upstream 0.2.26 at f53641e53c8da5efd959595c1eac696bdc0a3a57 (the release tag plus its VERSION update) from production commit 1325fe01bfc92cd19fe0866a0902e472ecbd1878. It retains GPT HTTP cancellation, checked writes and flush errors, response outcomes, observed-consumption accounting, timing/correlation, routing-capacity service alerts, and managed non-root container update protection.
 
-OpenAI compact terminal events preserve upstream structured client error codes and capacity-code normalization while checking the actual downstream write and flush. A delivery failure reaches the caller as a delivery error, not an upstream failover signal. The previous duration-weighted OpenAI throughput and delivery filtering are unchanged.
+OpenAI compact terminal events retain checked writes and structured error codes while including the upstream model field fix. Protocol conversions retain upstream tool-call, truncated-response, and usage fixes. The default-off actual-response-model display must remain off for existing channels. Anthropic streams now retain output tokens reported at message_start if the stream fails; those confirmed tokens affect usage and billing as described by the release.
 
 The deployed Docker build, go.mod and CI use Go 1.27.4, including the net/http fix for GO-2026-6859. This retains the deployed toolchain alignment and matches current upstream.
 
