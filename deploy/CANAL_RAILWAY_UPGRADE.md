@@ -1,10 +1,10 @@
 # Maintained Railway deployment
 
-This branch integrates upstream 0.2.26 at f53641e53c8da5efd959595c1eac696bdc0a3a57 (the release tag plus its VERSION update) from production commit 1325fe01bfc92cd19fe0866a0902e472ecbd1878. It retains GPT HTTP cancellation, checked writes and flush errors, response outcomes, observed-consumption accounting, timing/correlation, routing-capacity service alerts, and managed non-root container update protection.
+This branch integrates the official upstream 0.2.27 tag at 4f41f253f4422753ce7ba16f7ad7ab5d0bdf05e5 from production commit 6798e170c9cf515803c4fb3e7ac4dd94448c5a59. It retains GPT HTTP cancellation, checked writes and flush errors, response outcomes, observed-consumption accounting, timing/correlation, routing-capacity service alerts, the 930-second Railway drain window, and managed non-root container update protection.
 
-OpenAI compact terminal events retain checked writes and structured error codes while including the upstream model field fix. Protocol conversions retain upstream tool-call, truncated-response, and usage fixes. The default-off actual-response-model display must remain off for existing channels. Anthropic streams now retain output tokens reported at message_start if the stream fails; those confirmed tokens affect usage and billing as described by the release.
+OpenAI's new bounded connection-reset retry runs only after the existing delivery and confirmed-consumption outcome checks. Reported billable usage must stop replay and failover. Unknown upstream consumption still carries the duplicate upstream cost risk disclosed by the release. The default-off options remain unchanged on existing accounts, groups and channels. Gemini 4 Argon/Carbon upstream reference prices increase; CanalAPI's separate pricing configuration is outside this release.
 
-The deployed Docker build, go.mod and CI use Go 1.27.4, including the net/http fix for GO-2026-6859. This retains the deployed toolchain alignment and matches current upstream.
+The deployed Docker build, go.mod and CI use Go 1.27.4, including the net/http fix for GO-2026-6859. This retains the deployed toolchain alignment and matches current upstream. DOMPurify is locked to 3.5.1, addressing GHSA-hrxw-jjj6-2g2j without weakening the audit policy.
 
 This release adds or changes no migration files. Check that the full migration ledger and configuration identities match before and after cutover. The preceding maintained version uses the same schema. Keep existing data volumes during a code rollback; do not run downgrade SQL or restore snapshots automatically.
 
@@ -20,6 +20,6 @@ The runtime is an immutable non-root container. The existing /app/data mount rem
 6. Wait for the exact new deployment to succeed. Verify `/health`, the public runtime version, managed update guidance, and unchanged account/key/configuration identities. Do not publish based only on upload success.
 7. If acceptance fails, roll back to the previous successful **patched** Railway deployment. Do not point the service at the unpatched official image. Retain additive usage-log columns; no destructive database rollback is needed.
 
-This maintenance release uses `[skip ci]` after completing the bounded local acceptance suite, avoiding duplicate Actions runs. Existing workflow permissions are unchanged. Do not activate upstream release workflows or push upstream-shaped release tags just to ship this branch. Railway deployment does not require GitHub Actions; record acceptance for every maintenance release.
+This maintenance release uses the existing CI and Security Scan workflows on the candidate commit before merging and pinning production. Existing workflow permissions are unchanged. Do not activate upstream release workflows or push upstream-shaped release tags just to ship this branch. Record acceptance for every maintenance release.
 
 The Docker cache IDs are scoped to the existing Railway Sub2API service. Other installations must replace that prefix. No credentials or customer data belong in this repository.
