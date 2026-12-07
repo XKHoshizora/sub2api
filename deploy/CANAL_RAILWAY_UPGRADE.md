@@ -1,5 +1,7 @@
 # Maintained Railway deployment
 
+The 2026-12-07 maintenance build retains the official 0.2.27 base and backports only upstream PR #9269 (6f13ef21cf75fa5b007c92716ef54d70ecc19b13), updating Vue I18n and its compiler to 11.4.25 to address GHSA-9qc3-h48f-7h96. It does not merge unreleased upstream main changes or alter gateway logic, database migrations, or production configuration. The previous production commit d2a670966a83dfad9069e18d42557efad0a2cc96 is the rollback target.
+
 This branch integrates the official upstream 0.2.27 tag at 4f41f253f4422753ce7ba16f7ad7ab5d0bdf05e5 from production commit 6798e170c9cf515803c4fb3e7ac4dd94448c5a59. It retains GPT HTTP cancellation, checked writes and flush errors, response outcomes, observed-consumption accounting, timing/correlation, routing-capacity service alerts, the 930-second Railway drain window, and managed non-root container update protection.
 
 OpenAI's new bounded connection-reset retry runs only after the existing delivery and confirmed-consumption outcome checks. Reported billable usage must stop replay and failover. Unknown upstream consumption still carries the duplicate upstream cost risk disclosed by the release. The default-off options remain unchanged on existing accounts, groups and channels. Gemini 4 Argon/Carbon upstream reference prices increase; CanalAPI's separate pricing configuration is outside this release.
