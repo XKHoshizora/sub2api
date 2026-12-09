@@ -54,7 +54,7 @@ FROM --platform=${BUILDPLATFORM} ${GOLANG_IMAGE} AS backend-builder
 
 # Build arguments for version info (set by CI)
 ARG VERSION=
-ARG COMMIT=4f41f253-canalfix20261207
+ARG COMMIT=aa5d53fe-canalfix20261209
 ARG DATE
 ARG GOPROXY
 ARG GOSUMDB
