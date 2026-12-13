@@ -1,14 +1,14 @@
 # Maintained Railway deployment
 
-The 2026-12-09 maintenance build integrates official tag `v0.2.28` at `aa5d53fe81509314f371d53e3b3aa6495ac88b00` on top of maintained commit `68f4d46d57fcd0ec515d1f7ca5c20de8f3a2e315`. The release includes the previously backported Vue I18n security upgrade to 11.4.25 and retains DOMPurify 3.5.1. Production's preceding successful commit `d2a670966a83dfad9069e18d42557efad0a2cc96` is the rollback target.
+The 2026-12-13 build integrates official v0.2.29 at b0d97176144fddc6e860a011bb43e10397650165. Previous production commit 1f82ec27d009412d8ead058076056ad117e9cc2a is the rollback target.
 
 This build carries forward GPT HTTP cancellation and delivery accounting, observed-consumption safeguards against replay, request correlation, routing-capacity alerts, the 930-second Railway drain window, and managed non-root update protection. The OpenAI SSE scanner panic guard runs alongside delivery tracking. The Chat Completions fallback retains partial-failure classification, and usage recording retains the upstream platform quota context while keeping failed-response evidence out of the success counters.
 
-Release review includes the new cross-platform scheduler, WebSocket continuation error behavior, Claude prompt caching on Chat Completions conversion for Anthropic API Key accounts, and image edits compatibility fallback. Keep production changes scoped to the release commit.
+Non-streaming OpenAI passthrough uses the actual outbound model while preserving first-output timing. The custom API-key tier billing option defaults to off.
 
-The deployed Docker build, go.mod and CI use Go 1.27.4, including the net/http fix for GO-2026-6859. This retains the deployed toolchain alignment and matches current upstream. DOMPurify is locked to 3.5.1, addressing GHSA-hrxw-jjj6-2g2j without weakening the audit policy.
+Docker, go.mod and CI use Go 1.27.5.
 
-Migration `243_ollama_cloud_channel_monitor_provider.sql` widens two channel-monitor provider checks to include `ollama_cloud`. It preserves the previous provider set and performs no data updates. Compare the old migration ledger and configuration identities across cutover and verify the one added migration entry. A code rollback retains the data volumes and the widened checks.
+The release adds no SQL migrations. Verify the existing migration ledger and configuration digests across cutover.
 
 The runtime is an immutable non-root container. The existing /app/data mount remains in use. Version checks stay available; direct binary updates and official-binary rollback remain blocked with DEPLOYMENT_MANAGED_UPDATE so they cannot overwrite maintained fixes.
 
