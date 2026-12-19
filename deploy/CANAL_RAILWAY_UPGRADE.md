@@ -1,10 +1,10 @@
 # Maintained Railway deployment
 
-The 2026-12-13 build integrates official v0.2.29 at b0d97176144fddc6e860a011bb43e10397650165. Previous production commit 1f82ec27d009412d8ead058076056ad117e9cc2a is the rollback target.
+The 2026-12-19 build integrates official v0.2.30 at bbdd6de93857a7c3c1a678488f9a963ba4406896. Previous production commit 12e24ece9d46c50548a7c86f90499215eeacd93a is the rollback target.
 
 This build carries forward GPT HTTP cancellation and delivery accounting, observed-consumption safeguards against replay, request correlation, routing-capacity alerts, the 930-second Railway drain window, and managed non-root update protection. The OpenAI SSE scanner panic guard runs alongside delivery tracking. The Chat Completions fallback retains partial-failure classification, and usage recording retains the upstream platform quota context while keeping failed-response evidence out of the success counters.
 
-Non-streaming OpenAI passthrough uses the actual outbound model while preserving first-output timing. The custom API-key tier billing option defaults to off.
+Non-streaming OpenAI passthrough uses the actual outbound model while preserving first-output timing. Raw Chat Completions honors upstream idle timeouts while stopping GPT reads after downstream delivery failures. The video_read bridge defaults to off.
 
 Docker, go.mod and CI use Go 1.27.5.
 
