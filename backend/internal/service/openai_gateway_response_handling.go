@@ -2431,7 +2431,10 @@ func (s *OpenAIGatewayService) writeOpenAINonStreamingProtocolError(resp *http.R
 			if sseCode == "" {
 				sseCode = errType
 			}
-			writeOpenAICompactSSERequestScopedFailureEvent(c, http.StatusBadRequest, errType, sseCode, clientMsg)
+			checked := account != nil && account.IsOpenAI() && c != nil && c.Request != nil
+			if err := writeOpenAICompactSSEFailureEventWithOptions(c, http.StatusBadRequest, errType, sseCode, clientMsg, true, checked); err != nil {
+				return err
+			}
 			return fmt.Errorf("non-streaming openai protocol error: %s", clientMsg)
 		}
 		MarkResponseCommitted(c)

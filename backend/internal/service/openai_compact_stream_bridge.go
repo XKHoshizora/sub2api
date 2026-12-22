@@ -150,10 +150,6 @@ func writeOpenAICompactSSEFailureEvent(c *gin.Context, statusCode int, opsErrTyp
 	return writeOpenAICompactSSEFailureEventWithOptions(c, statusCode, opsErrType, code, message, false, checked)
 }
 
-func writeOpenAICompactSSERequestScopedFailureEvent(c *gin.Context, statusCode int, opsErrType, code, message string) {
-	writeOpenAICompactSSEFailureEventWithOptions(c, statusCode, opsErrType, code, message, true, false)
-}
-
 func writeOpenAICompactSSEFailureEventWithOptions(c *gin.Context, statusCode int, opsErrType, code, message string, requestScoped, checked bool) error {
 	if c == nil {
 		return nil
