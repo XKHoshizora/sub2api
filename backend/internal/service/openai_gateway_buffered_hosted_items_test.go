@@ -325,7 +325,11 @@ func TestBufferedCompat_FailedTerminalKeepsErrorPayload(t *testing.T) {
 			result, err := svc.ForwardAsChatCompletions(context.Background(), c, account, body, "", "")
 			stopped, ok := AsOpenAIUpstreamFailedWithUsage(err)
 			require.True(t, ok, "confirmed usage must stop another billable attempt: %v", err)
-			require.Equal(t, http.StatusBadGateway, stopped.Failover.StatusCode)
+			// The original terminal frame carries a rate-limit error even though
+			// the upstream HTTP stream opened successfully.
+			require.Equal(t, http.StatusTooManyRequests, stopped.Failover.StatusCode)
+			require.NotNil(t, stopped.Failover.StreamFailedFrame)
+			require.JSONEq(t, failed, string(stopped.Failover.StreamFailedFrame.Payload))
 			require.NotErrorAs(t, err, &failoverErr)
 			require.NotNil(t, result)
 			require.Equal(t, ResponseOutcomeUpstreamFailed, result.ResponseOutcome)
