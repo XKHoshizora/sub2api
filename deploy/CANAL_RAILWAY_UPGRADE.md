@@ -1,6 +1,6 @@
 # Maintained Railway deployment
 
-The 2026-12-31 build integrates official v0.2.33 at efc24fdc0bc22376cb0c5652960c4637269155b9. Previous production commit 2df4f4913605c31cb8452b6777d8449bfa14cd7d is the rollback target.
+The 2026-12-31 build integrates official v0.2.34 at 73c6954c498473e98a166d2143d5653dae8458d3. Previous production commit 8e22546e5c9158163f093dc62b767b85f4f2b754 is the rollback target.
 
 This build carries forward GPT HTTP cancellation and delivery accounting, observed-consumption safeguards against replay, request correlation, routing-capacity alerts, the 930-second Railway drain window, and managed non-root update protection. The OpenAI SSE scanner panic guard runs alongside delivery tracking. The Chat Completions fallback retains partial-failure classification, and usage recording retains the upstream platform quota context while keeping failed-response evidence out of the success counters.
 
@@ -8,7 +8,7 @@ Non-streaming OpenAI passthrough uses the actual outbound model while preserving
 
 Docker, go.mod and CI use Go 1.27.5.
 
-Migration 254 permits 8K image usage. Verify the prior migration ledger, configuration digests and the usage_logs image size constraint after cutover. Managed builds use the Railway drain window instead of the local upgrade supervisor.
+Migration 255 restores the missing ops_alert_silences table. Verify the prior migration ledger, configuration digests and the silence lookup index after cutover. Managed builds use the Railway drain window instead of the local upgrade supervisor.
 
 The runtime is an immutable non-root container. The existing /app/data mount remains in use. Version checks stay available; direct binary updates and official-binary rollback remain blocked with DEPLOYMENT_MANAGED_UPDATE so they cannot overwrite maintained fixes.
 
